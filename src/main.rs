@@ -10,10 +10,14 @@ struct Question {
 }
 
 fn export_questions(path: &str) -> Vec<Question> {
-    match fs::read_to_string(path) {
-        Ok(content) => serde_json::from_str(&content).unwrap_or_else(|_| Vec::new()),
-        Err(_) => Vec::new()
-    }
+    let Ok(content) = fs::read_to_string(path) else {
+        return Vec::new();
+    };
+
+    serde_json::from_str(&content).unwrap_or_else(|e| {
+        eprintln!("Parsing error {path}: {e}");
+        Vec::new()
+    })
 }
 
 fn save_questions(path: &str, questions: &[Question]) -> Result<(), String> {
