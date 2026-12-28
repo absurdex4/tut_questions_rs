@@ -3,3 +3,4 @@ main
 *.save 
 *.swp
 *~
+questions.json
