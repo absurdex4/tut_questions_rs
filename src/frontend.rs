@@ -3,28 +3,55 @@ use crate::backend::{Question, export_questions, save_questions};
 use eframe::egui;
 
 pub struct App {
-    questions: Vec<Question>,
-    new_category: String,
-    new_topic: String,
-    new_text: String,
+    all_questions: Vec<Question>,
+    current: Vec<Question>,
     path: String,
-    selected: Option<usize>,
+    index: usize,
+    filter_category: String,
+    filter_topic: String,
 }
 
 impl App {
     pub fn new(path: String) -> Self {
-        let questions = 
-export_questions(&path);
+        let all_questions = export_questions(&path);
+        let current = all_questions.clone();
         Self {
-            questions,
-            new_category: String::new(),
-            new_topic: String::new(),
-            new_text: String::new(),
+            all_questions,
+            current,
             path,
-            selected: None,
+            index: 0,
+            filter_category: String::new(),
+            filter_topic: String::new(),
+        }
+    }
+
+    fn apply_filter(&mut self) {
+        let filtered = filtered_questions(
+            &self.all_questions,
+            &self.filter_category,
+            &self.filter_topic,
+        );
+        let mut rng = rand::thread_rng();
+        let mut shuffled = filtered;
+        shuffled.shuffle(&mut rng);
+        self.current = shuffled;
+        self.index = 0;
+    }
+
+    fn next_card(&mut self) {
+        if self.index + 1 < self.current.len() {
+            self.index += 1;
+        }
+    }
+
+    fn prev_card(&mut self) {
+        if self.index > 0 {
+            self.index -= 1;
         }
     }
 }
+
+
 
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
