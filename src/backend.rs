@@ -1,6 +1,6 @@
-use serde::{Serialize, Deserialize};
-
 use std::fs;
+use serde::{Serialize, Deserialize};
+use rand::seq::SliceRandom;
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Question {
@@ -39,4 +39,10 @@ pub fn filtered_questions(
         })
         .cloned()
         .collect()
+}
+
+pub fn shuffled(mut questions: Vec<Question>) -> Vec<Question> {
+    let mut rng = rand::thread_rng();
+    questions.shuffle(&mut rng);
+    questions
 }
