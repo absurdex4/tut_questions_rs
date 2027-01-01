@@ -25,3 +25,18 @@ pub fn save_questions(path: &str, questions: &[Question]) -> Result<(), String> 
         .map_err(|e| e.to_string())?;
     fs::write(path, json).map_err(|e| e.to_string())
 }
+
+pub fn filtered_questions(
+    questions: &[Question],
+    category: &str,
+    topic: &str,
+) -> Vec<Question> {
+    questions 
+        .iter()
+        .filter(|q| {
+            (category.is_empty() || q.category == category)
+                && (topic.is_empty || q.topic == topic)
+        })
+        .cloned()
+        .collect()
+}
